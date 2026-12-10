@@ -3,6 +3,7 @@ import torch.nn.functional as F
 
 from dataset import create_dataloaders
 from model import create_model
+from evaluate import calculate_validation_loss, evaluate_model
 
 batch_size = 32
 epochs = 5
@@ -44,20 +45,22 @@ def train_one_epoch(model, train_loader, optimizer):
 
     return average_loss, accuracy
 
-def train_model(model, train_loader, optimizer):
+def train_model(model, train_loader, optimizer, validation_loader):
     training_losses = []
     training_accuracies = []
 
     for epoch in range(epochs):
         model.train()
         loss, accuracy = train_one_epoch(model, train_loader, optimizer)
+        validation_loss = calculate_validation_loss(model, validation_loader)
         training_losses.append(loss)
         training_accuracies.append(accuracy)
 
         print(
             f"Epoch {epoch + 1}/{epochs} | "
-            f"Loss: {loss:.4f} | "
-            f"Accuracy: {accuracy:.2f}%"
+            f"Train Loss: {loss:.4f} | "
+            f"Train Accuracy: {accuracy:.2f}% | "
+            f"Validation Loss: {validation_loss:.4f}"
         )
 
     return training_losses, training_accuracies
@@ -74,8 +77,16 @@ def main():
     train_model(
         model,
         train_loader,
-        optimizer
+        optimizer,
+        validation_loader
     )
+
+    test_accuracy = evaluate_model(
+        model,
+        test_loader
+    )
+
+    print(f"Test Accuracy: {test_accuracy:.2f}%")
 
 if __name__ == "__main__":
     main()

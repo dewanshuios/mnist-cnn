@@ -10,7 +10,8 @@ with a label that gives the correct digit.
 | --- | --- |
 | [dataset.py](dataset.py) | Downloads MNIST into `./data`, converts images to tensors, and defines the data loaders. |
 | [model.py](model.py) | Defines the CNN in `create_model()` using `nn.Sequential`. |
-| [train.py](train.py) | Defines the entry point. Running the file directly calls `main()`, which sets up the data loaders before creating the model. |
+| [train.py](train.py) | Sets up the model and data loaders, runs training, and reports metrics. |
+| [evaluate.py](evaluate.py) | Computes validation loss and test accuracy. |
 
 ## Dataset
 
@@ -19,8 +20,8 @@ the image to a tensor with shape `(1, 28, 28)` and scales pixel values to the
 range `[0, 1]`.
 
 The loader code is set up for 50,000 training images, 10,000 validation images,
-and the separate 10,000-image MNIST test set. The intended training and
-validation split uses seed 42. The default batch size is 32, and only the
+and the separate 10,000-image MNIST test set. The training and validation split uses seed 42 so the same images are held out
+for validation each run. The default batch size is 32, and only the
 training loader is configured to shuffle.
 
 ## CNN architecture
@@ -40,8 +41,17 @@ one image and omit the batch dimension.
 | `Linear(400, 64)` → `ReLU()` | `64` | Combines those values into 64 hidden features. |
 | `Linear(64, 10)` | `10` | Returns ten raw scores (logits), one per digit. |
 
-## Current status
+## Training and evaluation
 
 Run `python train.py` from the project directory with PyTorch and torchvision
-installed. The script downloads MNIST as needed and prints training loss and
-accuracy after each of five epochs. Validation and test evaluation are pending.
+installed. The script downloads MNIST as needed.
+
+- **Training.** SGD updates the weights using cross-entropy loss. The script
+  reports training loss and accuracy after each of five epochs.
+- **Validation.** After each epoch, the script reports average cross-entropy
+  loss on the held-out validation images.
+- **Testing.** After training, the script picks the digit with the highest logit
+  for each test image and reports the percentage it classified correctly.
+
+Both evaluation functions call `model.eval()` to switch the model to evaluation
+mode and use `@torch.no_grad()` to disable gradient tracking.
