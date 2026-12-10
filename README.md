@@ -42,7 +42,6 @@ one image and omit the batch dimension.
 
 ## Current status
 
-Data loading and model definition are in place. The dataset split still calls
-`datasets.MNIST()` where it needs `torch.utils.data.random_split()`, so
-`python train.py` stops during data setup. The training loop and evaluation
-are still pending.
+Run `python train.py` from the project directory with PyTorch and torchvision
+installed. The script downloads MNIST as needed and prints training loss and
+accuracy after each of five epochs. Validation and test evaluation are pending.

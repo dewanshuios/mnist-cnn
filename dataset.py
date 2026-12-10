@@ -1,6 +1,6 @@
 import torch
 
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, random_split
 from torchvision import datasets, transforms
 
 def create_dataloaders(batchsize=32):
@@ -20,7 +20,7 @@ def create_dataloaders(batchsize=32):
         transform=transform
     )
 
-    train_data, validation_data = datasets.MNIST(
+    train_data, validation_data = random_split(
         full_train_data,
         [50000, 10000],
         generator=torch.Generator().manual_seed(42)
