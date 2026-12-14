@@ -12,6 +12,8 @@ with a label that gives the correct digit.
 | [model.py](model.py) | Defines the CNN in `create_model()` using `nn.Sequential`. |
 | [train.py](train.py) | Sets up the model and data loaders, runs training, and reports metrics. |
 | [evaluate.py](evaluate.py) | Computes validation loss and test accuracy. |
+| [confusion_matrix.py](confusion_matrix.py) | Counts predictions by actual and predicted digit and reports per-digit metrics. |
+| [visualize.py](visualize.py) | Plots training accuracy, misclassified images, and the confusion matrix. |
 | [checkpoint.py](checkpoint.py) | Saves and loads model weights. |
 | [config.py](config.py) | Defines the checkpoint path. |
 | [pre_trained.py](pre_trained.py) | Evaluates the saved model on the MNIST test set. |
@@ -46,8 +48,8 @@ one image and omit the batch dimension.
 
 ## Training and evaluation
 
-Run `python train.py` from the project directory with PyTorch and torchvision
-installed. The script downloads MNIST as needed.
+Run `python train.py` from the project directory with PyTorch, torchvision, and
+Matplotlib installed. The script downloads MNIST as needed.
 
 - **Training.** SGD updates the weights using cross-entropy loss. The script
   reports training loss and accuracy after each of five epochs.
@@ -59,9 +61,31 @@ installed. The script downloads MNIST as needed.
 Both evaluation functions call `model.eval()` to switch the model to evaluation
 mode and use `@torch.no_grad()` to disable gradient tracking.
 
+The training accuracy plot shows progress by epoch. The confusion matrix
+heatmap uses rows for actual digits and columns for predicted digits. The
+misclassified image grid shows the true digit, predicted digit, and model
+confidence for a sample of errors.
+
 ## Saved model
 
 `python train.py` saves the final epoch’s model weights to
 `checkpoints/mnist_cnn.pth`. Once the checkpoint exists, run
 `python pre_trained.py` to load those weights and report MNIST test accuracy
 without retraining.
+
+## Baseline results
+
+One five-epoch MNIST run reached **97.36% test accuracy** (9,736 of 10,000
+images). Reloading the saved checkpoint with `python pre_trained.py` reproduced
+the same accuracy.
+
+| Epoch | Training loss | Training accuracy | Validation loss |
+| --- | --- | --- | --- |
+| 1 | 1.1386 | 64.03% | 0.3414 |
+| 2 | 0.2689 | 91.84% | 0.2168 |
+| 3 | 0.1709 | 94.78% | 0.1578 |
+| 4 | 0.1281 | 96.11% | 0.1312 |
+| 5 | 0.1057 | 96.71% | 0.1056 |
+
+The most frequent test error was predicting **5** for an actual **3** (15
+times). Digit **9** had the lowest recall at **0.95**.
