@@ -12,6 +12,9 @@ with a label that gives the correct digit.
 | [model.py](model.py) | Defines the CNN in `create_model()` using `nn.Sequential`. |
 | [train.py](train.py) | Sets up the model and data loaders, runs training, and reports metrics. |
 | [evaluate.py](evaluate.py) | Computes validation loss and test accuracy. |
+| [checkpoint.py](checkpoint.py) | Saves and loads model weights. |
+| [config.py](config.py) | Defines the checkpoint path. |
+| [pre_trained.py](pre_trained.py) | Evaluates the saved model on the MNIST test set. |
 
 ## Dataset
 
@@ -55,3 +58,10 @@ installed. The script downloads MNIST as needed.
 
 Both evaluation functions call `model.eval()` to switch the model to evaluation
 mode and use `@torch.no_grad()` to disable gradient tracking.
+
+## Saved model
+
+`python train.py` saves the final epoch’s model weights to
+`checkpoints/mnist_cnn.pth`. Once the checkpoint exists, run
+`python pre_trained.py` to load those weights and report MNIST test accuracy
+without retraining.

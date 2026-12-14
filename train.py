@@ -4,10 +4,15 @@ import torch.nn.functional as F
 from dataset import create_dataloaders
 from model import create_model
 from evaluate import calculate_validation_loss, evaluate_model
+from checkpoint import save
 
 batch_size = 32
 epochs = 5
 learning_rate = 0.01
+
+# ---------------------------------------------------------
+# Training Single EPOCH
+# ---------------------------------------------------------
 
 def train_one_epoch(model, train_loader, optimizer):
     total_loss = 0
@@ -45,6 +50,10 @@ def train_one_epoch(model, train_loader, optimizer):
 
     return average_loss, accuracy
 
+# ---------------------------------------------------------
+# Training Model
+# ---------------------------------------------------------
+
 def train_model(model, train_loader, optimizer, validation_loader):
     training_losses = []
     training_accuracies = []
@@ -80,6 +89,8 @@ def main():
         optimizer,
         validation_loader
     )
+
+    save(model)
 
     test_accuracy = evaluate_model(
         model,
