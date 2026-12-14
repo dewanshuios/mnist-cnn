@@ -1,9 +1,11 @@
 import torch
 import torch.nn.functional as F
+from confusion_matrix import ConfusionMatrix
 
 @torch.no_grad()
 def evaluate_model(model, test_loader):
     model.eval()
+    confusion_matrix = ConfusionMatrix()
 
     correct = 0
     total = 0
@@ -11,8 +13,14 @@ def evaluate_model(model, test_loader):
     for X, Y in test_loader:
         logits = model(X)
         predictions = logits.argmax(dim=1)
+
+        confusion_matrix.update(Y, predictions)
+
         correct += (predictions == Y).sum().item()
         total += Y.size(0)
+
+    confusion_matrix.found_most_frequent_missclassification()
+    confusion_matrix.classification_report()
 
     return correct / total * 100
 
