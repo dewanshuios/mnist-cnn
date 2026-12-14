@@ -5,6 +5,7 @@ from dataset import create_dataloaders
 from model import create_model
 from evaluate import calculate_validation_loss, evaluate_model
 from checkpoint import save
+from visualize import plot_training_accuracy
 
 batch_size = 32
 epochs = 5
@@ -83,7 +84,7 @@ def main():
         lr=learning_rate
     )
 
-    train_model(
+    _, training_accuracies = train_model(
         model,
         train_loader,
         optimizer,
@@ -91,6 +92,8 @@ def main():
     )
 
     save(model)
+
+    plot_training_accuracy(training_accuracies)
 
     test_accuracy = evaluate_model(
         model,

@@ -1,6 +1,8 @@
 import torch
 import torch.nn.functional as F
+
 from confusion_matrix import ConfusionMatrix
+from visualize import plot_confusion_matrix, plot_wrong_predictions
 
 @torch.no_grad()
 def evaluate_model(model, test_loader):
@@ -10,17 +12,44 @@ def evaluate_model(model, test_loader):
     correct = 0
     total = 0
 
+    wrong_images = []
+    wrong_output = []
+    wrong_predictions = []
+    wrong_confidences = []
+
     for X, Y in test_loader:
         logits = model(X)
-        predictions = logits.argmax(dim=1)
+
+        # Dimension 1 contains the class scores for each image.
+        probabilities = F.softmax(logits, dim=1)
+        confidences, predictions = torch.max(probabilities, dim=1)
 
         confusion_matrix.update(Y, predictions)
 
         correct += (predictions == Y).sum().item()
         total += Y.size(0)
 
+        wrong_mask = predictions != Y
+
+        # Keep misclassified examples on the CPU for visualization.
+        wrong_images.extend(X[wrong_mask].cpu())
+        wrong_output.extend(Y[wrong_mask].cpu().tolist())
+        wrong_predictions.extend(
+            predictions[wrong_mask].cpu().tolist()
+        )
+        wrong_confidences.extend(
+            confidences[wrong_mask].cpu().tolist()
+        )
+
+    plot_wrong_predictions(
+        wrong_images,
+        wrong_output,
+        wrong_predictions,
+        wrong_confidences
+    )
     confusion_matrix.found_most_frequent_missclassification()
     confusion_matrix.classification_report()
+    plot_confusion_matrix(confusion_matrix.matrix)
 
     return correct / total * 100
 
