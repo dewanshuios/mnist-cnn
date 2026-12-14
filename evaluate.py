@@ -20,7 +20,7 @@ def evaluate_model(model, test_loader):
     for X, Y in test_loader:
         logits = model(X)
 
-        # Dimension 1 contains the class scores for each image.
+        # Softmax gives the confidence scores displayed with misclassified images.
         probabilities = F.softmax(logits, dim=1)
         confidences, predictions = torch.max(probabilities, dim=1)
 

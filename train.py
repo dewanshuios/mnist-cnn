@@ -36,7 +36,7 @@ def train_one_epoch(model, train_loader, optimizer):
         # 5. Update weights
         optimizer.step()
 
-        # Track loss
+        # Weight the batch mean by its image count before averaging over the epoch.
         total_loss += loss.item() * X.size(0)
 
         # Track accuracy
