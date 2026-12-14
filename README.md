@@ -48,8 +48,17 @@ one image and omit the batch dimension.
 
 ## Training and evaluation
 
-Run `python train.py` from the project directory with PyTorch, torchvision, and
-Matplotlib installed. The script downloads MNIST as needed.
+From the project directory, create a virtual environment and install the
+dependencies. This setup was tested with Python 3.9.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python train.py
+```
+
+The script downloads MNIST as needed.
 
 - **Training.** SGD updates the weights using cross-entropy loss. The script
   reports training loss and accuracy after each of five epochs.
@@ -65,6 +74,14 @@ The training accuracy plot shows progress by epoch. The confusion matrix
 heatmap uses rows for actual digits and columns for predicted digits. The
 misclassified image grid shows the true digit, predicted digit, and model
 confidence for a sample of errors.
+
+With an interactive plotting backend, close each plot window to continue. Test
+accuracy prints after the evaluation plots close.
+
+## Tests
+
+Run `python -m unittest discover -s tests -v` from the project directory.
+The tests use small synthetic batches and run without downloading MNIST.
 
 ## Saved model
 
